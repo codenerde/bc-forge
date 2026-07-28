@@ -155,6 +155,25 @@ pub fn grant_role(env: &Env, role: Role, address: &Address) {
     events::emit_role_granted(env, &admin, role, address);
 }
 
+/// Revokes `role` from `address`.
+///
+/// Only the current contract admin can call this. If the `(role, address)`
+/// pair was never granted via [`grant_role`], the function returns
+/// [`AdminError::RoleNotGranted`] instead of panicking.
+///
+/// # Arguments
+/// * `env`     - The Soroban environment.
+/// * `role`    - The [`Role`] to revoke.
+/// * `address` - The address losing the role.
+///
+/// # Errors
+/// * [`AdminError::RoleNotGranted`] — the `(role, address)` pair was never
+///   granted, so there is nothing to revoke.
+///
+/// # Panics
+/// * If the contract has not been initialized (no admin set).
+/// * If `address` is the zero-address sentinel.
+/// * If the caller is not the current contract admin.
 pub fn revoke_role(env: &Env, role: Role, address: &Address) -> Result<(), AdminError> {
     require_non_zero_address(env, address);
     let admin = get_admin(env);
